@@ -14,11 +14,21 @@
  header h1{font-size:26px}.hud{margin-top:8px}.tip{display:none}
  .touch .pad{padding:5px}.touch button{min-height:48px}
 }
-.rules{color:#ddd2ea;margin:8px 0;font-size:14px}.ember{color:#ffab73}.water{color:#80e3ff}@media(any-pointer:coarse) and (orientation:landscape){.rules{font-size:12px;margin:3px 0}}.touch button[data-key="KeyF"],.touch button[data-key="ArrowDown"]{font-size:16px}.touch button[data-key="KeyE"],.touch button[data-key="Slash"]{font-size:14px}@media(max-width:400px){.touch .pad{gap:3px;padding:4px}.touch button{font-size:18px}}.race-score{display:flex;gap:16px;flex-wrap:wrap}#lobby{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#101223f5;padding:16px}#lobby[hidden],[hidden]{display:none!important}#lobby article{background:#22263e;border:2px solid #595479;padding:clamp(20px,5vw,52px);max-width:540px;width:100%;text-align:center}#lobby input{width:65%;padding:10px}button:disabled{opacity:.5}#lobby button{min-height:44px}</style></head><body><section id="lobby"><article><div class="sub">LANTERN DUO</div><h2>ห้องแข่งคู่หูตะเกียง</h2><p id="notice" aria-live="polite">สร้างห้องแล้วส่งลิงก์ให้เพื่อนเข้ามาเล่นจากอีกเครื่อง</p><button class="primary" id="create">สร้างห้อง</button><div id="share" hidden><input id="invite" readonly aria-label="ลิงก์เชิญ"><button id="copy">คัดลอกลิงก์</button></div><p><button data-seat="0"></button> <button data-seat="1"></button></p><button id="start" disabled>Start · เริ่มแข่ง</button> <button id="retry" hidden>ลองใหม่</button></article></section><main>
+.rules{color:#ddd2ea;margin:8px 0;font-size:14px}.ember{color:#ffab73}.water{color:#80e3ff}@media(any-pointer:coarse) and (orientation:landscape){.rules{font-size:12px;margin:3px 0}}.touch button[data-key="KeyF"],.touch button[data-key="ArrowDown"]{font-size:16px}.touch button[data-key="KeyE"],.touch button[data-key="Slash"]{font-size:14px}@media(max-width:400px){.touch .pad{gap:3px;padding:4px}.touch button{font-size:18px}}.race-score{display:flex;gap:16px;flex-wrap:wrap}#lobby{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#101223f5;padding:16px}#lobby[hidden],[hidden]{display:none!important}#lobby article{background:#22263e;border:2px solid #595479;padding:clamp(20px,5vw,52px);max-width:540px;width:100%;text-align:center}#lobby input{width:65%;padding:10px}button:disabled{opacity:.5}#lobby button{min-height:44px}/* Keep thumb controls in the viewport for both seats, including tablets with a trackpad. */
+body.in-match{--button:clamp(46px,7vmin,68px);padding-bottom:calc(var(--button) * 2 + env(safe-area-inset-bottom) + 20px)}
+.in-match .touch{display:grid;position:fixed;z-index:2;bottom:0;left:0;right:0;margin:0;padding:8px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:linear-gradient(transparent,#101223 55%);pointer-events:none}
+.in-match .touch .pad{margin:auto;width:min(100%,1100px);border:0;background:none;grid-template-columns:var(--button) var(--button) 1fr var(--button) var(--button) calc(var(--button) * 1.22);grid-template-rows:var(--button);align-items:end;gap:clamp(3px,1vw,10px);padding:0}
+.in-match .pad b,.in-match .tip{display:none}
+.in-match .pad button{pointer-events:auto;border-radius:50%;width:100%;height:var(--button);min-height:0;border:2px solid currentColor;background:#262944;box-shadow:0 3px 0 #101223,inset 0 0 0 3px #ffffff12;font-weight:800}
+.in-match .pad button:nth-of-type(3){grid-column:6;grid-row:1;height:calc(var(--button) * 1.22);font-size:14px;background:#393951}
+.in-match .pad button:nth-of-type(4){grid-column:4;grid-row:1}
+.in-match .pad button:nth-of-type(5){grid-column:5;grid-row:1}
+.in-match .pad button.active{background:#5f577b;transform:translateY(2px)}
+@media(orientation:landscape){.in-match main{width:min(96%,max(440px,calc((100dvh - 200px)*16/9)),1100px)}}</style></head><body><section id="lobby"><article><div class="sub">LANTERN DUO</div><h2>ห้องแข่งคู่หูตะเกียง</h2><p id="notice" aria-live="polite">สร้างห้องแล้วส่งลิงก์ให้เพื่อนเข้ามาเล่นจากอีกเครื่อง</p><button class="primary" id="create">สร้างห้อง</button><div id="share" hidden><input id="invite" readonly aria-label="ลิงก์เชิญ"><button id="copy">คัดลอกลิงก์</button></div><p><button data-seat="0"></button> <button data-seat="1"></button></p><button id="start" disabled>Start · เริ่มแข่ง</button> <button id="retry" hidden>ลองใหม่</button></article></section><main>
 <header><div><div class="sub">LANTERN DUO</div><h1>คู่หูตะเกียง</h1></div><div><button id="pause">พัก</button> <button id="restart">เริ่มด่านใหม่</button></div></header>
 <div class="hud"><b id="level"></b><span id="gems"></span><span id="status" aria-live="polite"></span><div class="race-score"><strong class="ember" id="fireScore"></strong><strong class="water" id="waterScore"></strong></div></div>
 <div class="stage"><canvas width="640" height="360" aria-label="สนามเกมคู่หูตะเกียง"></canvas><div class="overlay" id="overlay"><h2 id="title">แข่งไปให้ถึงประตู</h2><p id="message">เก็บผลึกและกดสวิตช์สีตัวเอง ใครเข้าประตูก่อนได้แต้ม</p><button id="action" class="primary">เริ่มเล่น</button></div></div>
-<p class="tip">แตะปุ่มค้างเพื่อเดิน แล้วแตะ ▲ พร้อมกันเพื่อกระโดด</p><div class="touch"><div class="pad ember"><b>ผู้เล่น 1 · ไฟ</b><button data-key="KeyA" aria-label="P1 ซ้าย">◀</button><button data-key="KeyD" aria-label="P1 ขวา">▶</button><button data-key="KeyW" aria-label="P1 กระโดด">▲</button><button data-key="KeyF" aria-label="P1 ผลัก">ผลัก</button><button data-key="KeyE" aria-label="P1 ใช้ไอเท็ม">ไอเท็ม</button></div><div class="pad water"><b>ผู้เล่น 2 · น้ำ</b><button data-key="ArrowLeft" aria-label="P2 ซ้าย">◀</button><button data-key="ArrowRight" aria-label="P2 ขวา">▶</button><button data-key="ArrowUp" aria-label="P2 กระโดด">▲</button><button data-key="ArrowDown" aria-label="P2 ผลัก">ผลัก</button><button data-key="Slash" aria-label="P2 ใช้ไอเท็ม">ไอเท็ม</button></div></div>
+<p class="tip">แตะปุ่มค้างเพื่อเดิน แล้วแตะ ▲ พร้อมกันเพื่อกระโดด</p><div class="touch"><div class="pad ember"><b>ผู้เล่น 1 · ไฟ</b><button data-key="KeyA" aria-label="P1 ซ้าย">◀</button><button data-key="KeyD" aria-label="P1 ขวา">▶</button><button data-key="KeyW" aria-label="P1 กระโดด">กระโดด</button><button data-key="KeyF" aria-label="P1 ผลัก">ผลัก</button><button data-key="KeyE" aria-label="P1 ใช้ไอเท็ม">ไอเท็ม</button></div><div class="pad water"><b>ผู้เล่น 2 · น้ำ</b><button data-key="ArrowLeft" aria-label="P2 ซ้าย">◀</button><button data-key="ArrowRight" aria-label="P2 ขวา">▶</button><button data-key="ArrowUp" aria-label="P2 กระโดด">กระโดด</button><button data-key="ArrowDown" aria-label="P2 ผลัก">ผลัก</button><button data-key="Slash" aria-label="P2 ใช้ไอเท็ม">ไอเท็ม</button></div></div>
 <footer><div class="group ember"><b>P1 ไฟ</b><kbd>A</kbd><kbd>D</kbd><span>เดิน</span><kbd>W</kbd><span>โดด</span><kbd>F</kbd><span>ผลัก</span><kbd>E</kbd><span>ไอเท็ม</span></div><div class="group water"><b>P2 น้ำ</b><kbd>←</kbd><kbd>→</kbd><span>เดิน</span><kbd>↑</kbd><span>โดด</span><kbd>↓</kbd><span>ผลัก</span><kbd>/</kbd><span>ไอเท็ม</span></div><small><kbd>R</kbd> เริ่มด่านใหม่ · <kbd>Esc</kbd> พัก</small></footer>
 <p class="rules">สีส้มเดินบนลาวาได้ · สีฟ้าเดินในน้ำได้ · กระโดดข้ามบ่อสีเขียว · กล่องฟ้า: ปืนพลังงาน · กล่องส้ม: ระเบิดหน่วงเวลา · กล่องม่วง: กับดักช็อต</p></main>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script>
@@ -299,7 +309,7 @@ function seats(){
  byId('start').disabled=!(isHost&&link?.open&&mySeat>=0&&guestSeat>=0);
 }
 function joinGame(){
- started=true;lobby.hidden=true;
+ started=true;lobby.hidden=true;document.body.classList.add('in-match');
  const seat=isHost?mySeat:guestSeat;
  document.querySelectorAll('.pad').forEach((p,i)=>p.style.display=i===seat?'grid':'none');
  document.querySelector('.touch').style.gridTemplateColumns='1fr';
@@ -320,7 +330,7 @@ function state(){
  return {type:'state',index,players,lights,switches,supplies,attacks,bursts,mode,scores,roundWinner};
 }
 function resetRoom(msg){
- started=false;online=false;held.clear();mode='intro';lobby.hidden=false;
+ document.body.classList.remove('in-match');started=false;online=false;held.clear();mode='intro';lobby.hidden=false;
  notice.textContent=msg;byId('retry').hidden=false;seats();
 }
 function bind(c){
@@ -378,6 +388,7 @@ setInterval(()=>{if(isHost&&started&&link?.open)send(state());},50);
 seats();if(roomId)connect();
 load();setMode('intro');requestAnimationFrame(loop);
 </script></body></html>
+
 
 
 
