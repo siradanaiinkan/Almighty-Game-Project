@@ -91,7 +91,7 @@ let supplies,attacks,bursts;
 let players,lights,switches,index=0,mode='intro',frame=0,stepTime=0,acc=0;
 function load(){
  const start=stages[index].floor[0][1];
- players=controls.map((keys,i)=>({x:25+i*28,y:start-22,vy:0,ground:true,buffer:0,grace:6,face:1,lives:3,item:null,ammo:0,shield:0,knockback:0,cooldown:0,push:false,keys,element:i,color:colors[i]}));
+ players=controls.map((keys,i)=>({x:25+i*28,y:start-22,vy:0,ground:true,buffer:0,grace:6,face:1,lives:3,respawn:0,item:null,ammo:0,shield:0,knockback:0,cooldown:0,push:false,keys,element:i,color:colors[i]}));
  lights=stages[index].lights.map(([x,y,element])=>({x,y,element,taken:false}));
  switches=stages[index].switches.map(([x,y,element])=>({x,y,element,on:false}));
  supplies=stages[index].supplies.map(([x,y,type])=>({x,y,type,wait:0}));
@@ -106,7 +106,7 @@ function updateHud(){
  const count=lights.filter(light=>light.taken).length;
  byId('gems').textContent='ผลึก '+count+' / '+lights.length+' · สวิตช์ '+switches.filter(sw=>sw.on).length+' / '+switches.length;
  byId('status').textContent=players.filter(p=>p.lives&&ready(p.element)).map(p=>names[p.element]+' เข้าประตูได้').join(' · ')||'เก็บผลึกและกดสวิตช์สีตัวเอง';
- ['fireScore','waterScore'].forEach((id,i)=>byId(id).textContent=names[i]+' ♥ '+players[i].lives+' · '+scores[i]+' แต้ม · '+(players[i].item===null?'ไม่มีไอเท็ม':itemNames[players[i].item]+(players[i].item===0?' · '+players[i].ammo+' นัด':'')));
+ ['fireScore','waterScore'].forEach((id,i)=>byId(id).textContent=names[i]+' ♥ '+players[i].lives+' · '+scores[i]+' แต้ม · '+(players[i].respawn?'เกิดใหม่ใน '+Math.ceil(players[i].respawn/60)+' วิ':players[i].item===null?'ไม่มีไอเท็ม':itemNames[players[i].item]+(players[i].item===0?' · '+players[i].ammo+' นัด':'')));
 }
 function finish(winner){
  roundWinner=winner;
@@ -172,7 +172,7 @@ function press(code){
  if(mode!=='play'||held.has(code))return;
  held.add(code);
  for(const p of players){
-  if(!p.lives)continue;
+  if(!p.lives||p.respawn)continue;
   if(code===p.keys[2])p.buffer=8;
   if(code===p.keys[3])p.push=true;
   if(code===p.keys[4])useItem(p);
@@ -217,7 +217,8 @@ function useItem(p){
  updateHud();
 }
 function loseLife(p,safeSpawn){
- p.lives--;
+ bursts.push({death:true,x:p.x+8,y:Math.min(340,p.y+11),time:36,color:p.color});
+ p.lives--;p.respawn=p.lives?180:0;
  Object.assign(p,{x:25+p.element*28,y:stages[index].floor[0][1]-22,vy:0,ground:true,buffer:0,grace:6,knockback:0,cooldown:0,shield:safeSpawn?90:0,item:null,ammo:0});
  updateHud();
 }
@@ -226,7 +227,7 @@ function updateItems(){
  bursts=bursts.filter(burst=>burst.time>0);
  for(const supply of supplies){
   if(supply.wait){supply.wait--;continue;}
-  const taker=players.find(p=>p.lives&&p.item===null&&Math.abs(p.x+8-supply.x)<14&&Math.abs(p.y+10-supply.y)<12);
+  const taker=players.find(p=>p.lives&&!p.respawn&&p.item===null&&Math.abs(p.x+8-supply.x)<14&&Math.abs(p.y+10-supply.y)<12);
   if(taker){taker.item=supply.type;taker.ammo=supply.type===0?5:0;supply.wait=420;updateHud();}
  }
  for(const attack of attacks){
@@ -236,7 +237,7 @@ function updateItems(){
   const armed=attack.type===0||attack.type===1&&attack.age===attack.duration||attack.type===2&&attack.age>=24;
   const radius=[11,48,17][attack.type];
   if(attack.type===1&&armed)bursts.push({x:attack.x,y:attack.y,radius,time:14,color:itemColors[1]});
-  if(armed&&target.lives&&!target.shield&&Math.hypot(target.x+8-attack.x,target.y+11-attack.y)<radius){
+  if(armed&&target.lives&&!target.respawn&&!target.shield&&Math.hypot(target.x+8-attack.x,target.y+11-attack.y)<radius){
    bursts.push({x:target.x+8,y:target.y+11,radius:14,time:10,color:itemColors[attack.type]});
    attack.age=attack.duration;
    loseLife(target,true);
@@ -255,11 +256,12 @@ function tick(){
   if(!attempted)return 0;
   p.cooldown=26;
   const gap=other.x-p.x;
-  if(!other.lives||Math.abs(gap)>29||Math.abs(other.y-p.y)>18)return 0;
+  if(!other.lives||other.respawn||Math.abs(gap)>29||Math.abs(other.y-p.y)>18)return 0;
   return Math.sign(gap||p.face)*9;
  });
  for(const p of players){
   if(!p.lives)continue;
+  if(p.respawn){p.respawn--;if(p.respawn%60===0)updateHud();continue;}
   p.shield=Math.max(0,p.shield-1);
   p.cooldown=Math.max(0,p.cooldown-1);
   const hit=pushes[1-p.element];
@@ -267,7 +269,7 @@ function tick(){
   const [left,right]=p.keys;
   const direction=Number(held.has(right))-Number(held.has(left));
   if(direction)p.face=direction;
-  p.x=Math.max(0,Math.min(624,p.x+direction*3.55+p.knockback));
+  p.x=Math.max(0,Math.min(624,p.x+direction*4.1+p.knockback));
   p.knockback*=.84;
   p.grace=p.ground?6:Math.max(0,p.grace-1);
   if(p.buffer&&p.grace){p.vy=-11.3;p.grace=0;p.buffer=0;}
@@ -292,11 +294,11 @@ function tick(){
   }
  }
  updateItems();
- const arrivals=players.filter(p=>p.lives&&ready(p.element)&&p.ground&&Math.abs(p.x+8-(exitX+16))<12&&p.y+22===exitY);
+ const arrivals=players.filter(p=>p.lives&&!p.respawn&&ready(p.element)&&p.ground&&Math.abs(p.x+8-(exitX+16))<12&&p.y+22===exitY);
  if(arrivals.length){
   const winner=arrivals.length===1?arrivals[0].element:previous[0]===previous[1]?index%2:previous[0]<previous[1]?0:1;
   finish(winner);
- }else if(players.every(p=>!p.lives)){
+ }else if(players.every(p=>!p.lives)&&!bursts.some(b=>b.death)){
   finish(null);
  }
 }
@@ -347,11 +349,20 @@ function draw(){
   box(a.x-5,a.y-5,10,10,Math.floor(a.age/5)%2?color:'#f9ebc9');
  }
  for(const b of bursts){
+  if(b.death){
+   const t=(36-b.time)/36,r=3+30*t;
+   if(t<.4)box(b.x-5,b.y-5,10,10,'#fff5bb');
+   for(let i=0;i<14;i++){
+    const a=i*Math.PI/7,d=r*(i%2?.7:1),size=Math.ceil(5*(1-t));
+    box(b.x+Math.cos(a)*d,b.y+Math.sin(a)*d+9*t*t,size,size,[b.color,'#ffae62','#fff0ac'][i%3]);
+   }
+   continue;
+  }
   ctx.strokeStyle=b.color;ctx.lineWidth=2;
   ctx.strokeRect(b.x-b.radius,b.y-b.radius,b.radius*2,b.radius*2);
  }
  players.forEach((p,i)=>{
-  if(!p.lives||p.shield&&Math.floor(p.shield/5)%2)return;
+  if(!p.lives||p.respawn||p.shield&&Math.floor(p.shield/5)%2)return;
   const {x,y,color}=p;
   if(p.cooldown>18)box(x+(p.face>0?16:-6),y+9,6,3,color);
   box(x+2,y+4,12,17,color);box(x+4,y,8,4,color);box(x,y+7,16,8,color);box(x+2,y+19,4,3,color);box(x+10,y+19,4,3,color);
@@ -487,6 +498,7 @@ setInterval(()=>{
 seats();if(roomId)connect();
 load();setMode('intro');requestAnimationFrame(loop);
 </script></body></html>
+
 
 
 
