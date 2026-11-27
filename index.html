@@ -26,17 +26,16 @@ body.in-match{--button:clamp(46px,7vmin,68px);padding-bottom:env(safe-area-inset
 .in-match .pad button.active{background:#5f577b;transform:translateY(2px)}
 @media(orientation:landscape){.in-match main{width:min(96%,max(440px,calc((100dvh - 200px)*16/9)),1100px)}}.stage .overlay{z-index:2}.in-match .stage .touch{padding:4px clamp(4px,1.5vw,14px) clamp(4px,1vw,10px)}.in-match .stage .touch button{white-space:nowrap}
 .stage{container-type:inline-size}
-.in-match .stage .touch{--stick:clamp(80px,16cqw,156px);--skill:clamp(48px,8.6cqw,88px);--jump:calc(var(--skill)*1.23);padding:0 2cqw 1.4cqw}
-.in-match .stage .pad{position:relative;display:block!important;width:100%;height:max(var(--stick),calc(var(--skill)*1.7));padding:0}
+.in-match .stage .touch{--skill:clamp(48px,8.6cqw,88px);--jump:calc(var(--skill)*1.23);padding:0 2cqw 1.4cqw}
+.in-match .stage .pad{position:relative;display:block!important;width:100%;height:calc(var(--skill)*1.96);padding:0}
 .in-match .stage .pad[style*="none"]{display:none!important}
 .in-match .stage .pad button{position:absolute;bottom:0;right:0;height:var(--skill);width:var(--skill);font-size:clamp(14px,2.1cqw,21px);background:#22283ecf}
-.in-match .stage .pad button:nth-of-type(-n+2){display:none}
+.in-match .stage .pad button:nth-of-type(-n+2){left:0;right:auto;font-size:clamp(22px,3.2cqw,34px);border-radius:32%}
+.in-match .stage .pad button:nth-of-type(2){left:calc(var(--skill) + 1.2cqw)}
+.in-match .stage .pad button.active,.in-match .stage .pad button:active{background:#fff0d5;color:#241e38;transform:translateY(3px) scale(.93);box-shadow:0 0 0 3px #ffffffa0,inset 0 3px 6px #14152b66}
 .in-match .stage .pad button:nth-of-type(3){width:var(--jump);height:var(--jump);background:#3a3853dc}
 .in-match .stage .pad button:nth-of-type(4){right:calc(var(--jump) + .9cqw)}
 .in-match .stage .pad button:nth-of-type(5){bottom:calc(var(--skill)*.96);right:calc(var(--jump)*.82)}
-.stick{position:absolute;bottom:0;left:0;border-radius:50%;width:var(--stick);height:var(--stick);border:2px solid currentColor;background:radial-gradient(circle,#20254055 43%,#42456088 44%,#27283caa 67%,#62607999 68%,#212439aa 72%);pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center}
-.stick::before{content:"◀";position:absolute;left:7%;opacity:.75}.stick::after{content:"▶";position:absolute;right:7%;opacity:.75}
-.stick i{width:43%;height:43%;border:2px solid currentColor;border-radius:50%;background:#343952ed;box-shadow:inset 0 0 0 4px #ffffff12,0 3px 6px #15152699;pointer-events:none;z-index:1}
 </style></head><body><section id="lobby"><article><div class="sub">LANTERN DUO</div><h2>ห้องแข่งคู่หูตะเกียง</h2><p id="notice" aria-live="polite">สร้างห้องแล้วส่งลิงก์ให้เพื่อนเข้ามาเล่นจากอีกเครื่อง</p><button class="primary" id="create">สร้างห้อง</button><div id="share" hidden><input id="invite" readonly aria-label="ลิงก์เชิญ"><button id="copy">คัดลอกลิงก์</button></div><p><button data-seat="0"></button> <button data-seat="1"></button></p><button id="start" disabled>Start · เริ่มแข่ง</button> <button id="retry" hidden>ลองใหม่</button></article></section><main>
 <header><div><div class="sub">LANTERN DUO</div><h1>คู่หูตะเกียง</h1></div><div><button id="pause">พัก</button> <button id="leave">ออกจากเกม</button> <button id="restart">เริ่มด่านใหม่</button></div></header>
 <div class="hud"><b id="level"></b><span id="gems"></span><span id="status" aria-live="polite"></span><div class="race-score"><strong class="ember" id="fireScore"></strong><strong class="water" id="waterScore"></strong></div></div>
@@ -89,7 +88,6 @@ function finish(winner){
  setMode(index===stages.length-1?'win':'clear');
 }
 function setMode(next){
- stickResets.forEach(reset=>reset());
  mode=next;
  held.clear();
  document.querySelectorAll('.touch .active').forEach(button=>button.classList.remove('active'));
@@ -168,6 +166,7 @@ document.querySelectorAll('[data-key]').forEach(button=>{
   pointer=e.pointerId;
   button.setPointerCapture(pointer);
   button.classList.add('active');
+  if(e.pointerType==='touch'&&navigator.vibrate)navigator.vibrate(12);
   input(button.dataset.key,true);
  };
  function release(e){
@@ -352,39 +351,7 @@ function seats(){
  byId('start').disabled=!(isHost&&link?.open&&mySeat>=0&&guestSeat>=0);
 }
 
-const stickResets=[];
-function installStick(pad,seat){
- const base=document.createElement('div'),thumb=document.createElement('i');
- base.className='stick';base.setAttribute('role','group');base.setAttribute('aria-label','จอยเดิน P'+(seat+1));
- base.append(thumb);pad.append(base);
- let pointer=null,direction=0;
- function steer(next){
-  if(next===direction)return;
-  if(direction)input(controls[seat][direction>0?1:0],false);
-  direction=next;
-  if(next)input(controls[seat][next>0?1:0],true);
- }
- function reset(){
-  steer(0);pointer=null;thumb.style.transform='';
- }
- function move(e){
-  if(e.pointerId!==pointer)return;
-  const r=base.getBoundingClientRect(),radius=r.width/2;
-  const x=e.clientX-r.left-radius,y=e.clientY-r.top-radius;
-  const scale=Math.min(1,radius*.56/(Math.hypot(x,y)||1));
-  thumb.style.transform='translate('+x*scale+'px,'+y*scale+'px)';
-  steer(Math.abs(x)<radius*.17?0:Math.sign(x));
- }
- base.onpointerdown=e=>{
-  if(mode!=='play'||pointer!==null)return;
-  e.preventDefault();pointer=e.pointerId;base.setPointerCapture(pointer);move(e);
- };
- base.onpointermove=move;
- base.onpointerup=base.onpointercancel=base.onlostpointercapture=e=>{if(pointer===e.pointerId)reset();};
- base.oncontextmenu=e=>e.preventDefault();
- stickResets.push(reset);
-}
-document.querySelectorAll('.pad').forEach(installStick);
+
 
 function joinGame(){
  started=true;lobby.hidden=true;document.body.classList.add('in-match');
@@ -491,6 +458,7 @@ setInterval(()=>{
 seats();if(roomId)connect();
 load();setMode('intro');requestAnimationFrame(loop);
 </script></body></html>
+
 
 
 
