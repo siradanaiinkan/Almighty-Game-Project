@@ -14,14 +14,14 @@
  header h1{font-size:26px}.hud{margin-top:8px}.tip{display:none}
  .touch .pad{padding:5px}.touch button{min-height:48px}
 }
-.rules{color:#ddd2ea;margin:8px 0;font-size:14px}.ember{color:#ffab73}.water{color:#80e3ff}@media(any-pointer:coarse) and (orientation:landscape){.rules{font-size:12px;margin:3px 0}}.touch button[data-key="KeyF"],.touch button[data-key="ArrowDown"]{font-size:16px}.touch button[data-key="KeyE"],.touch button[data-key="Slash"]{font-size:14px}@media(max-width:400px){.touch .pad{gap:3px;padding:4px}.touch button{font-size:18px}}.race-score{display:flex;gap:16px;flex-wrap:wrap}</style></head><body><main>
+.rules{color:#ddd2ea;margin:8px 0;font-size:14px}.ember{color:#ffab73}.water{color:#80e3ff}@media(any-pointer:coarse) and (orientation:landscape){.rules{font-size:12px;margin:3px 0}}.touch button[data-key="KeyF"],.touch button[data-key="ArrowDown"]{font-size:16px}.touch button[data-key="KeyE"],.touch button[data-key="Slash"]{font-size:14px}@media(max-width:400px){.touch .pad{gap:3px;padding:4px}.touch button{font-size:18px}}.race-score{display:flex;gap:16px;flex-wrap:wrap}#lobby{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#101223f5;padding:16px}#lobby[hidden],[hidden]{display:none!important}#lobby article{background:#22263e;border:2px solid #595479;padding:clamp(20px,5vw,52px);max-width:540px;width:100%;text-align:center}#lobby input{width:65%;padding:10px}button:disabled{opacity:.5}#lobby button{min-height:44px}</style></head><body><section id="lobby"><article><div class="sub">LANTERN DUO</div><h2>ห้องแข่งคู่หูตะเกียง</h2><p id="notice" aria-live="polite">สร้างห้องแล้วส่งลิงก์ให้เพื่อนเข้ามาเล่นจากอีกเครื่อง</p><button class="primary" id="create">สร้างห้อง</button><div id="share" hidden><input id="invite" readonly aria-label="ลิงก์เชิญ"><button id="copy">คัดลอกลิงก์</button></div><p><button data-seat="0"></button> <button data-seat="1"></button></p><button id="start" disabled>Start · เริ่มแข่ง</button> <button id="retry" hidden>ลองใหม่</button></article></section><main>
 <header><div><div class="sub">LANTERN DUO</div><h1>คู่หูตะเกียง</h1></div><div><button id="pause">พัก</button> <button id="restart">เริ่มด่านใหม่</button></div></header>
 <div class="hud"><b id="level"></b><span id="gems"></span><span id="status" aria-live="polite"></span><div class="race-score"><strong class="ember" id="fireScore"></strong><strong class="water" id="waterScore"></strong></div></div>
 <div class="stage"><canvas width="640" height="360" aria-label="สนามเกมคู่หูตะเกียง"></canvas><div class="overlay" id="overlay"><h2 id="title">แข่งไปให้ถึงประตู</h2><p id="message">เก็บผลึกและกดสวิตช์สีตัวเอง ใครเข้าประตูก่อนได้แต้ม</p><button id="action" class="primary">เริ่มเล่น</button></div></div>
 <p class="tip">แตะปุ่มค้างเพื่อเดิน แล้วแตะ ▲ พร้อมกันเพื่อกระโดด</p><div class="touch"><div class="pad ember"><b>ผู้เล่น 1 · ไฟ</b><button data-key="KeyA" aria-label="P1 ซ้าย">◀</button><button data-key="KeyD" aria-label="P1 ขวา">▶</button><button data-key="KeyW" aria-label="P1 กระโดด">▲</button><button data-key="KeyF" aria-label="P1 ผลัก">ผลัก</button><button data-key="KeyE" aria-label="P1 ใช้ไอเท็ม">ไอเท็ม</button></div><div class="pad water"><b>ผู้เล่น 2 · น้ำ</b><button data-key="ArrowLeft" aria-label="P2 ซ้าย">◀</button><button data-key="ArrowRight" aria-label="P2 ขวา">▶</button><button data-key="ArrowUp" aria-label="P2 กระโดด">▲</button><button data-key="ArrowDown" aria-label="P2 ผลัก">ผลัก</button><button data-key="Slash" aria-label="P2 ใช้ไอเท็ม">ไอเท็ม</button></div></div>
 <footer><div class="group ember"><b>P1 ไฟ</b><kbd>A</kbd><kbd>D</kbd><span>เดิน</span><kbd>W</kbd><span>โดด</span><kbd>F</kbd><span>ผลัก</span><kbd>E</kbd><span>ไอเท็ม</span></div><div class="group water"><b>P2 น้ำ</b><kbd>←</kbd><kbd>→</kbd><span>เดิน</span><kbd>↑</kbd><span>โดด</span><kbd>↓</kbd><span>ผลัก</span><kbd>/</kbd><span>ไอเท็ม</span></div><small><kbd>R</kbd> เริ่มด่านใหม่ · <kbd>Esc</kbd> พัก</small></footer>
 <p class="rules">สีส้มเดินบนลาวาได้ · สีฟ้าเดินในน้ำได้ · กระโดดข้ามบ่อสีเขียว · กล่องฟ้า: ปืนพลังงาน · กล่องส้ม: ระเบิดหน่วงเวลา · กล่องม่วง: กับดักช็อต</p></main>
-<script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script>
 const byId=id=>document.getElementById(id);
 const ctx=document.querySelector('canvas').getContext('2d');
 const stages=[
@@ -101,12 +101,12 @@ function press(code){
  }
 }
 addEventListener('keydown',e=>{
- if(controls.flat().includes(e.code)){e.preventDefault();if(!e.repeat)press(e.code);}
- if(!e.repeat&&e.code==='Escape')togglePause();
- if(!e.repeat&&e.code==='KeyR')restart();
+ if(controls.flat().includes(e.code)){e.preventDefault();if(!e.repeat)input(e.code,true);}
+ if(isHost&&started&&!e.repeat&&e.code==='Escape')togglePause();
+ if(isHost&&started&&!e.repeat&&e.code==='KeyR')restart();
 });
-addEventListener('keyup',e=>held.delete(e.code));
-addEventListener('blur',()=>{if(mode==='play')setMode('pause');});
+addEventListener('keyup',e=>input(e.code,false));
+addEventListener('blur',()=>{if(started){if(isHost&&mode==='play')setMode('pause');else send({type:'release'});}});
 document.querySelectorAll('[data-key]').forEach(button=>{
  let pointer=null;
  button.onpointerdown=e=>{
@@ -115,13 +115,13 @@ document.querySelectorAll('[data-key]').forEach(button=>{
   pointer=e.pointerId;
   button.setPointerCapture(pointer);
   button.classList.add('active');
-  press(button.dataset.key);
+  input(button.dataset.key,true);
  };
  function release(e){
   if(e.pointerId!==pointer)return;
   pointer=null;
   button.classList.remove('active');
-  held.delete(button.dataset.key);
+  input(button.dataset.key,false);
  }
  button.onpointerup=release;
  button.onpointercancel=release;
@@ -282,11 +282,103 @@ function draw(){
 function loop(now){
  if(stepTime)acc+=Math.min(50,now-stepTime);
  stepTime=now;
- while(acc>=1000/60){frame++;if(mode==='play')tick();acc-=1000/60;}
+ while(acc>=1000/60){frame++;if(isHost&&started&&mode==='play')tick();acc-=1000/60;}
  draw();requestAnimationFrame(loop);
 }
+const roomId=new URLSearchParams(location.search).get('room');
+let peer,link,isHost=false,mySeat=-1,guestSeat=-1,started=false,online=false;
+const lobby=byId('lobby'), notice=byId('notice');
+function send(data){if(link?.open)link.send(data);}
+function seats(){
+ const mine=isHost?mySeat:guestSeat,other=isHost?guestSeat:mySeat;
+ document.querySelectorAll('[data-seat]').forEach(b=>{
+  const n=Number(b.dataset.seat);
+  b.disabled=!online||n===other;
+  b.textContent='P'+(n+1)+' · '+names[n]+(n===mine?' (คุณ)':n===other?' (เพื่อน)':'');
+ });
+ byId('start').disabled=!(isHost&&link?.open&&mySeat>=0&&guestSeat>=0);
+}
+function joinGame(){
+ started=true;lobby.hidden=true;
+ const seat=isHost?mySeat:guestSeat;
+ document.querySelectorAll('.pad').forEach((p,i)=>p.style.display=i===seat?'grid':'none');
+ document.querySelector('.touch').style.gridTemplateColumns='1fr';
+ document.querySelectorAll('footer .group').forEach((p,i)=>p.hidden=i!==seat);
+ advance();
+ if(!isHost){byId('restart').disabled=true;byId('pause').disabled=true;}
+}
+function input(code,down){
+ if(!started||mode!=='play')return;
+ const seat=isHost?mySeat:guestSeat;
+ const action=controls[0].includes(code)?controls[0].indexOf(code):controls[1].indexOf(code);
+ if(action<0)return;
+ const key=controls[seat][action];
+ if(isHost){if(down)press(key);else held.delete(key);}
+ else send({type:'key',action,down});
+}
+function state(){
+ return {type:'state',index,players,lights,switches,supplies,attacks,bursts,mode,scores,roundWinner};
+}
+function resetRoom(msg){
+ started=false;online=false;held.clear();mode='intro';lobby.hidden=false;
+ notice.textContent=msg;byId('retry').hidden=false;seats();
+}
+function bind(c){
+ link=c;
+ c.on('open',()=>{notice.textContent='เพื่อนเข้าห้องแล้ว เลือกตัวละครคนละตัว';seats();if(isHost)send({type:'seats',mySeat,guestSeat});});
+ c.on('close',()=>resetRoom('ขาดการเชื่อมต่อ กรุณาเข้าห้องใหม่'));
+ c.on('error',()=>resetRoom('เชื่อมต่อเพื่อนไม่สำเร็จ กรุณาลองใหม่'));
+ c.on('data',m=>{
+ if(!m||typeof m!=='object')return;
+ if(isHost){
+  if(m.type==='seat'&&!started&&[0,1].includes(m.n)&&m.n!==mySeat){guestSeat=m.n;seats();send({type:'seats',mySeat,guestSeat});}
+  if(m.type==='key'&&started&&mode==='play'&&Number.isInteger(m.action)&&m.action>=0&&m.action<5){
+   const key=controls[guestSeat][m.action];if(m.down)press(key);else held.delete(key);
+  }
+  if(m.type==='release'&&guestSeat>=0)controls[guestSeat].forEach(k=>held.delete(k));
+ }else if(m.type==='seats'){mySeat=m.mySeat;guestSeat=m.guestSeat;seats();}
+ else if(m.type==='start'&&!started)joinGame();
+ else if(m.type==='state'&&started){
+  if(index!==m.index){index=m.index;load();}
+  ({players,lights,switches,supplies,attacks,bursts,roundWinner}=m);
+  scores.splice(0,2,...m.scores);
+  if(mode!==m.mode)setMode(m.mode);
+  byId('action').disabled=true;byId('restart').disabled=true;byId('pause').disabled=true;updateHud();
+ }
+ });
+}
+function connect(){
+ byId('create').hidden=true;notice.textContent='กำลังเชื่อมต่อห้อง…';
+ if(typeof Peer==='undefined'){resetRoom('โหลดบริการห้องไม่ได้ กรุณาลองใหม่');return;}
+ isHost=!roomId;
+ peer=new Peer(isHost?'lantern-'+crypto.randomUUID():undefined);
+ const timer=setTimeout(()=>{if(!online||(!isHost&&!link?.open))resetRoom('เชื่อมต่อห้องไม่ได้ ตรวจเครือข่ายแล้วลองใหม่');},25000);
+ peer.on('open',id=>{
+  online=true;
+  if(isHost){
+   clearTimeout(timer);const url=new URL(location.href);url.searchParams.set('room',id);
+   byId('invite').value=url.href;byId('share').hidden=false;
+   notice.textContent='ส่งลิงก์ให้เพื่อน แล้วเลือก P1 หรือ P2';
+  }else {bind(peer.connect(roomId,{reliable:true}));link.on('open',()=>clearTimeout(timer));}
+  seats();
+ });
+ peer.on('connection',c=>{if(isHost&&!link&&online)bind(c);else c.on('open',()=>c.close());});
+ peer.on('error',()=>{clearTimeout(timer);resetRoom('เข้าห้องไม่ได้ ห้องอาจปิดแล้วหรือเครือข่ายไม่รองรับ');});
+}
+byId('retry').onclick=()=>location.reload();
+byId('create').onclick=connect;
+byId('copy').onclick=async()=>{try{await navigator.clipboard.writeText(byId('invite').value);notice.textContent='คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย';}catch{byId('invite').select();}};
+document.querySelectorAll('[data-seat]').forEach(b=>b.onclick=()=>{
+ const n=Number(b.dataset.seat);
+ if(isHost){if(n!==guestSeat)mySeat=n;send({type:'seats',mySeat,guestSeat});seats();}
+ else send({type:'seat',n});
+});
+byId('start').onclick=()=>{if(!byId('start').disabled){send({type:'start'});joinGame();}};
+setInterval(()=>{if(isHost&&started&&link?.open)send(state());},50);
+seats();if(roomId)connect();
 load();setMode('intro');requestAnimationFrame(loop);
 </script></body></html>
+
 
 
 
