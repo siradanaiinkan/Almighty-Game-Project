@@ -64,7 +64,7 @@ let supplies,attacks,bursts;
 let players,lights,switches,index=0,mode='intro',frame=0,stepTime=0,acc=0;
 function load(){
  const start=stages[index].floor[0][1];
- players=controls.map((keys,i)=>({x:25+i*28,y:start-22,vy:0,ground:true,buffer:0,grace:6,face:1,lives:3,item:null,shield:0,knockback:0,cooldown:0,push:false,keys,element:i,color:colors[i]}));
+ players=controls.map((keys,i)=>({x:25+i*28,y:start-22,vy:0,ground:true,buffer:0,grace:6,face:1,lives:3,item:null,ammo:0,shield:0,knockback:0,cooldown:0,push:false,keys,element:i,color:colors[i]}));
  lights=stages[index].lights.map(([x,y,element])=>({x,y,element,taken:false}));
  switches=stages[index].switches.map(([x,y,element])=>({x,y,element,on:false}));
  supplies=stages[index].supplies.map(([x,y,type])=>({x,y,type,wait:0}));
@@ -79,7 +79,7 @@ function updateHud(){
  const count=lights.filter(light=>light.taken).length;
  byId('gems').textContent='ผลึก '+count+' / '+lights.length+' · สวิตช์ '+switches.filter(sw=>sw.on).length+' / '+switches.length;
  byId('status').textContent=players.filter(p=>p.lives&&ready(p.element)).map(p=>names[p.element]+' เข้าประตูได้').join(' · ')||'เก็บผลึกและกดสวิตช์สีตัวเอง';
- ['fireScore','waterScore'].forEach((id,i)=>byId(id).textContent=names[i]+' ♥ '+players[i].lives+' · '+scores[i]+' แต้ม · '+(players[i].item===null?'ไม่มีไอเท็ม':itemNames[players[i].item]));
+ ['fireScore','waterScore'].forEach((id,i)=>byId(id).textContent=names[i]+' ♥ '+players[i].lives+' · '+scores[i]+' แต้ม · '+(players[i].item===null?'ไม่มีไอเท็ม':itemNames[players[i].item]+(players[i].item===0?' · '+players[i].ammo+' นัด':'')));
 }
 function finish(winner){
  roundWinner=winner;
@@ -184,12 +184,13 @@ function useItem(p){
  if(p.item===null)return;
  const type=p.item;
  attacks.push({type,owner:p.element,x:p.x+8,y:p.y+11,direction:p.face,age:0,duration:[26,42,240][type]});
- p.item=null;
+ if(type===0)p.ammo--;
+ if(type!==0||p.ammo===0)p.item=null;
  updateHud();
 }
 function loseLife(p,safeSpawn){
  p.lives--;
- Object.assign(p,{x:25+p.element*28,y:stages[index].floor[0][1]-22,vy:0,ground:true,buffer:0,grace:6,knockback:0,cooldown:0,shield:safeSpawn?90:0,item:null});
+ Object.assign(p,{x:25+p.element*28,y:stages[index].floor[0][1]-22,vy:0,ground:true,buffer:0,grace:6,knockback:0,cooldown:0,shield:safeSpawn?90:0,item:null,ammo:0});
  updateHud();
 }
 function updateItems(){
@@ -198,7 +199,7 @@ function updateItems(){
  for(const supply of supplies){
   if(supply.wait){supply.wait--;continue;}
   const taker=players.find(p=>p.lives&&p.item===null&&Math.abs(p.x+8-supply.x)<14&&Math.abs(p.y+10-supply.y)<12);
-  if(taker){taker.item=supply.type;supply.wait=420;updateHud();}
+  if(taker){taker.item=supply.type;taker.ammo=supply.type===0?5:0;supply.wait=420;updateHud();}
  }
  for(const attack of attacks){
   attack.age++;
@@ -458,6 +459,7 @@ setInterval(()=>{
 seats();if(roomId)connect();
 load();setMode('intro');requestAnimationFrame(loop);
 </script></body></html>
+
 
 
 
