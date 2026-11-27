@@ -25,7 +25,7 @@ body.in-match{--button:clamp(46px,7vmin,68px);padding-bottom:calc(var(--button) 
 .in-match .pad button:nth-of-type(5){grid-column:5;grid-row:1}
 .in-match .pad button.active{background:#5f577b;transform:translateY(2px)}
 @media(orientation:landscape){.in-match main{width:min(96%,max(440px,calc((100dvh - 200px)*16/9)),1100px)}}</style></head><body><section id="lobby"><article><div class="sub">LANTERN DUO</div><h2>ห้องแข่งคู่หูตะเกียง</h2><p id="notice" aria-live="polite">สร้างห้องแล้วส่งลิงก์ให้เพื่อนเข้ามาเล่นจากอีกเครื่อง</p><button class="primary" id="create">สร้างห้อง</button><div id="share" hidden><input id="invite" readonly aria-label="ลิงก์เชิญ"><button id="copy">คัดลอกลิงก์</button></div><p><button data-seat="0"></button> <button data-seat="1"></button></p><button id="start" disabled>Start · เริ่มแข่ง</button> <button id="retry" hidden>ลองใหม่</button></article></section><main>
-<header><div><div class="sub">LANTERN DUO</div><h1>คู่หูตะเกียง</h1></div><div><button id="pause">พัก</button> <button id="restart">เริ่มด่านใหม่</button></div></header>
+<header><div><div class="sub">LANTERN DUO</div><h1>คู่หูตะเกียง</h1></div><div><button id="pause">พัก</button> <button id="leave">ออกจากเกม</button> <button id="restart">เริ่มด่านใหม่</button></div></header>
 <div class="hud"><b id="level"></b><span id="gems"></span><span id="status" aria-live="polite"></span><div class="race-score"><strong class="ember" id="fireScore"></strong><strong class="water" id="waterScore"></strong></div></div>
 <div class="stage"><canvas width="640" height="360" aria-label="สนามเกมคู่หูตะเกียง"></canvas><div class="overlay" id="overlay"><h2 id="title">แข่งไปให้ถึงประตู</h2><p id="message">เก็บผลึกและกดสวิตช์สีตัวเอง ใครเข้าประตูก่อนได้แต้ม</p><button id="action" class="primary">เริ่มเล่น</button></div></div>
 <p class="tip">แตะปุ่มค้างเพื่อเดิน แล้วแตะ ▲ พร้อมกันเพื่อกระโดด</p><div class="touch"><div class="pad ember"><b>ผู้เล่น 1 · ไฟ</b><button data-key="KeyA" aria-label="P1 ซ้าย">◀</button><button data-key="KeyD" aria-label="P1 ขวา">▶</button><button data-key="KeyW" aria-label="P1 กระโดด">กระโดด</button><button data-key="KeyF" aria-label="P1 ผลัก">ผลัก</button><button data-key="KeyE" aria-label="P1 ใช้ไอเท็ม">ไอเท็ม</button></div><div class="pad water"><b>ผู้เล่น 2 · น้ำ</b><button data-key="ArrowLeft" aria-label="P2 ซ้าย">◀</button><button data-key="ArrowRight" aria-label="P2 ขวา">▶</button><button data-key="ArrowUp" aria-label="P2 กระโดด">กระโดด</button><button data-key="ArrowDown" aria-label="P2 ผลัก">ผลัก</button><button data-key="Slash" aria-label="P2 ใช้ไอเท็ม">ไอเท็ม</button></div></div>
@@ -96,8 +96,36 @@ function advance(){
  setMode('play');byId('action').blur();
 }
 function restart(){if(!byId('restart').disabled){load();setMode('play');byId('restart').blur();}}
-function togglePause(){if(mode==='play')setMode('pause');else if(mode==='pause')advance();}
-byId('action').onclick=advance;
+let reasons=['',''], disconnected=false, formerPeer='', lastSeen=0;
+function localSeat(){return isHost?mySeat:guestSeat;}
+function pauseUI(){
+ if(mode!=='pause')return;
+ const notices=reasons.map((reason,i)=>reason?'P'+(i+1)+' '+names[i]+' '+reason:'').filter(Boolean);
+ byId('message').textContent=disconnected?'การเชื่อมต่อหยุดชั่วคราว เกมพักอยู่':notices.join(' · ');
+ const mine=Boolean(reasons[localSeat()]);
+ byId('pause').disabled=byId('action').disabled=disconnected||!mine;
+ byId('restart').disabled=true;
+ byId('action').textContent=mine?'พร้อมเล่นต่อ':'รออีกฝ่าย';
+}
+function changePause(seat,reason){
+ if(!started||!['pause','play'].includes(mode)||seat<0)return;
+ reasons[seat]=reason;
+ const next=reasons.some(Boolean)?'pause':'play';
+ if(mode!==next)setMode(next);
+ pauseUI();
+ if(isHost)send(state());
+}
+function requestPause(reason){
+ if(!started||disconnected)return;
+ if(isHost)changePause(mySeat,reason);
+ else send({type:'pause',reason});
+}
+function togglePause(){
+ if(mode==='play')requestPause('กดพักเกม');
+ else if(mode==='pause'&&reasons[localSeat()])requestPause('');
+}
+byId('action').onclick=()=>{if(mode==='pause')togglePause();else if(isHost)advance();};
+byId('leave').onclick=()=>{send({type:'left'});location.replace(location.pathname+'?v=pause4');};
 byId('pause').onclick=togglePause;
 byId('restart').onclick=restart;
 function press(code){
@@ -112,11 +140,12 @@ function press(code){
 }
 addEventListener('keydown',e=>{
  if(controls.flat().includes(e.code)){e.preventDefault();if(!e.repeat)input(e.code,true);}
- if(isHost&&started&&!e.repeat&&e.code==='Escape')togglePause();
+ if(started&&!e.repeat&&e.code==='Escape')togglePause();
  if(isHost&&started&&!e.repeat&&e.code==='KeyR')restart();
 });
 addEventListener('keyup',e=>input(e.code,false));
-addEventListener('blur',()=>{if(started){if(isHost&&mode==='play')setMode('pause');else send({type:'release'});}});
+function away(){if(started){held.clear();requestPause('สลับออกจากหน้าเกม');}}
+addEventListener('blur',away);document.addEventListener('visibilitychange',()=>{if(document.hidden)away();});addEventListener('pagehide',away);
 document.querySelectorAll('[data-key]').forEach(button=>{
  let pointer=null;
  button.onpointerdown=e=>{
@@ -315,7 +344,7 @@ function joinGame(){
  document.querySelector('.touch').style.gridTemplateColumns='1fr';
  document.querySelectorAll('footer .group').forEach((p,i)=>p.hidden=i!==seat);
  advance();
- if(!isHost){byId('restart').disabled=true;byId('pause').disabled=true;}
+ if(!isHost){byId('restart').disabled=true;byId('pause').disabled=mode!=='play';}
 }
 function input(code,down){
  if(!started||mode!=='play')return;
@@ -327,19 +356,29 @@ function input(code,down){
  else send({type:'key',action,down});
 }
 function state(){
- return {type:'state',index,players,lights,switches,supplies,attacks,bursts,mode,scores,roundWinner};
+ return {type:'state',index,players,lights,switches,supplies,attacks,bursts,mode,scores,roundWinner,reasons};
 }
 function resetRoom(msg){
  document.body.classList.remove('in-match');started=false;online=false;held.clear();mode='intro';lobby.hidden=false;
  notice.textContent=msg;byId('retry').hidden=false;seats();
 }
+function lost(c){
+ if(link!==c)return;
+ link=null;
+ if(!started){resetRoom('เพื่อนออกจากห้องแล้ว');return;}
+ disconnected=true;
+ changePause(isHost?guestSeat:mySeat,'ขาดการเชื่อมต่อ');
+ pauseUI();
+}
 function bind(c){
  link=c;
- c.on('open',()=>{notice.textContent='เพื่อนเข้าห้องแล้ว เลือกตัวละครคนละตัว';seats();if(isHost)send({type:'seats',mySeat,guestSeat});});
- c.on('close',()=>resetRoom('ขาดการเชื่อมต่อ กรุณาเข้าห้องใหม่'));
- c.on('error',()=>resetRoom('เชื่อมต่อเพื่อนไม่สำเร็จ กรุณาลองใหม่'));
+ c.on('open',()=>{formerPeer=c.peer;lastSeen=Date.now();disconnected=false;if(started){if(isHost)send(state());else send({type:'pause',reason:'กลับเข้าห้องแล้ว'});pauseUI();return;}notice.textContent='เพื่อนเข้าห้องแล้ว เลือกตัวละครคนละตัว';seats();if(isHost)send({type:'seats',mySeat,guestSeat});});
+ c.on('close',()=>lost(c));
+ c.on('error',()=>lost(c));
  c.on('data',m=>{
- if(!m||typeof m!=='object')return;
+ if(link!==c||!m||typeof m!=='object')return;lastSeen=Date.now();
+ if(m.type==='left'&&started){disconnected=true;changePause(isHost?guestSeat:mySeat,'ออกจากเกมแล้ว');byId('message').textContent='อีกฝ่ายออกจากเกมแล้ว';return;}
+ if(isHost&&m.type==='pause'&&['','สลับออกจากหน้าเกม','กดพักเกม','กลับเข้าห้องแล้ว'].includes(m.reason))changePause(guestSeat,m.reason);
  if(isHost){
   if(m.type==='seat'&&!started&&[0,1].includes(m.n)&&m.n!==mySeat){guestSeat=m.n;seats();send({type:'seats',mySeat,guestSeat});}
   if(m.type==='key'&&started&&mode==='play'&&Number.isInteger(m.action)&&m.action>=0&&m.action<5){
@@ -352,8 +391,8 @@ function bind(c){
   if(index!==m.index){index=m.index;load();}
   ({players,lights,switches,supplies,attacks,bursts,roundWinner}=m);
   scores.splice(0,2,...m.scores);
-  if(mode!==m.mode)setMode(m.mode);
-  byId('action').disabled=true;byId('restart').disabled=true;byId('pause').disabled=true;updateHud();
+  reasons=m.reasons||reasons;if(mode!==m.mode)setMode(m.mode);
+  byId('action').disabled=true;byId('restart').disabled=true;byId('pause').disabled=mode!=='play';pauseUI();updateHud();
  }
  });
 }
@@ -372,8 +411,8 @@ function connect(){
   }else {bind(peer.connect(roomId,{reliable:true}));link.on('open',()=>clearTimeout(timer));}
   seats();
  });
- peer.on('connection',c=>{if(isHost&&!link&&online)bind(c);else c.on('open',()=>c.close());});
- peer.on('error',()=>{clearTimeout(timer);resetRoom('เข้าห้องไม่ได้ ห้องอาจปิดแล้วหรือเครือข่ายไม่รองรับ');});
+ peer.on('connection',c=>{if(isHost&&!link&&online&&(!started||c.peer===formerPeer))bind(c);else c.on('open',()=>c.close());});
+ peer.on('error',()=>{clearTimeout(timer);if(started){if(link&&!link.open)lost(link);return;}resetRoom('เข้าห้องไม่ได้ ห้องอาจปิดแล้วหรือเครือข่ายไม่รองรับ');});
 }
 byId('retry').onclick=()=>location.reload();
 byId('create').onclick=connect;
@@ -385,9 +424,25 @@ document.querySelectorAll('[data-seat]').forEach(b=>b.onclick=()=>{
 });
 byId('start').onclick=()=>{if(!byId('start').disabled){send({type:'start'});joinGame();}};
 setInterval(()=>{if(isHost&&started&&link?.open)send(state());},50);
+setInterval(()=>{
+ if(!started)return;
+ if(link?.open){
+  if(isHost&&Date.now()-lastSeen>6500&&mode==='play')changePause(guestSeat,'รอการเชื่อมต่อ');
+  if(!isHost){
+   send({type:'heartbeat'});
+   if(Date.now()-lastSeen>6500&&mode==='play'){
+    changePause(mySeat,'รอเจ้าของห้อง');requestPause('กดพักเกม');
+   }
+  }
+ }else if(!isHost&&!link&&!document.hidden&&!peer.destroyed){
+  if(peer.disconnected)peer.reconnect();
+  else bind(peer.connect(roomId,{reliable:true}));
+ }
+},1500);
 seats();if(roomId)connect();
 load();setMode('intro');requestAnimationFrame(loop);
 </script></body></html>
+
 
 
 
