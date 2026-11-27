@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>คู่หูตะเกียง · Lantern Duo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101223;color:#f9eed5;font:16px system-ui,sans-serif}main{width:min(1100px,96%);margin:26px auto}header,footer,.hud{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{margin:0;font-size:clamp(26px,5vw,42px)}.sub{color:#ffc879;font:bold 13px monospace;letter-spacing:.22em}.hud{margin-top:18px;background:#1d213b;padding:10px 15px;border:2px solid #353a5d}.hud b{color:#ffe090}.stage{position:relative;border:2px solid #47436b;border-top:0;background:#202045;overflow:hidden}canvas{width:100%;display:block;image-rendering:pixelated}.overlay{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#14152bc8;padding:12px}.overlay[hidden]{display:none}.overlay h2{margin:0;font-size:clamp(22px,5vw,53px);line-height:1.12}.overlay p{margin:10px 0 18px}button{font:inherit;font-weight:750;cursor:pointer;border:2px solid #52587b;background:#282c48;color:inherit;padding:7px 12px}button.primary{background:#ffd179;color:#211b32;border-color:#ffe8a2;box-shadow:0 4px #9c5c50;justify-self:center}button:focus-visible{outline:3px solid white;outline-offset:3px}footer{margin:12px 0}.group{display:flex;align-items:center;gap:7px}kbd{border:1px solid #57577a;background:#262944;border-radius:3px;padding:2px 6px}small{color:#d1c7e3}.touch{display:none;gap:8px;justify-content:space-between;flex-wrap:wrap}.touch button{touch-action:none;min-width:43px}@media(pointer:coarse){.touch{display:flex;margin-top:10px}}@media(max-width:560px){main{margin:10px auto}.overlay p{font-size:13px;margin:5px 0 8px}}
+.touch{grid-template-columns:1fr 1fr;gap:10px}.touch .pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;background:#1d213b;border:1px solid #454969;padding:8px;min-width:0}.touch b{grid-column:1/-1}.touch button{min-height:56px;min-width:0;padding:4px;font-size:23px;color:inherit;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.touch button.active{background:#55597c;transform:translateY(2px)}.tip{display:none;color:#efe2cb;margin:8px 0 0}
+@media(any-pointer:coarse){
+ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+ main{width:min(96%,1040px);margin:10px auto}
+ .touch{display:grid}.tip{display:block}footer{display:none}
+ #pause,#restart,#action{min-height:44px}
+}
+@media(any-pointer:coarse) and (orientation:landscape){
+ main{width:min(96%,calc((100dvh - 208px) * 16 / 9),1040px);min-width:min(95%,480px)}
+ header h1{font-size:26px}.hud{margin-top:8px}.tip{display:none}
+ .touch .pad{padding:5px}.touch button{min-height:48px}
+}
+.rules{color:#ddd2ea;margin:8px 0;font-size:14px}.ember{color:#ffab73}.water{color:#80e3ff}@media(any-pointer:coarse) and (orientation:landscape){.rules{font-size:12px;margin:3px 0}}.touch button[data-key="KeyF"],.touch button[data-key="ArrowDown"]{font-size:16px}.touch button[data-key="KeyE"],.touch button[data-key="Slash"]{font-size:14px}@media(max-width:400px){.touch .pad{gap:3px;padding:4px}.touch button{font-size:18px}}.race-score{display:flex;gap:16px;flex-wrap:wrap}</style></head><body><main>
+<header><div><div class="sub">LANTERN DUO</div><h1>คู่หูตะเกียง</h1></div><div><button id="pause">พัก</button> <button id="restart">เริ่มด่านใหม่</button></div></header>
+<div class="hud"><b id="level"></b><span id="gems"></span><span id="status" aria-live="polite"></span><div class="race-score"><strong class="ember" id="fireScore"></strong><strong class="water" id="waterScore"></strong></div></div>
+<div class="stage"><canvas width="640" height="360" aria-label="สนามเกมคู่หูตะเกียง"></canvas><div class="overlay" id="overlay"><h2 id="title">แข่งไปให้ถึงประตู</h2><p id="message">เก็บผลึกและกดสวิตช์สีตัวเอง ใครเข้าประตูก่อนได้แต้ม</p><button id="action" class="primary">เริ่มเล่น</button></div></div>
+<p class="tip">แตะปุ่มค้างเพื่อเดิน แล้วแตะ ▲ พร้อมกันเพื่อกระโดด</p><div class="touch"><div class="pad ember"><b>ผู้เล่น 1 · ไฟ</b><button data-key="KeyA" aria-label="P1 ซ้าย">◀</button><button data-key="KeyD" aria-label="P1 ขวา">▶</button><button data-key="KeyW" aria-label="P1 กระโดด">▲</button><button data-key="KeyF" aria-label="P1 ผลัก">ผลัก</button><button data-key="KeyE" aria-label="P1 ใช้ไอเท็ม">ไอเท็ม</button></div><div class="pad water"><b>ผู้เล่น 2 · น้ำ</b><button data-key="ArrowLeft" aria-label="P2 ซ้าย">◀</button><button data-key="ArrowRight" aria-label="P2 ขวา">▶</button><button data-key="ArrowUp" aria-label="P2 กระโดด">▲</button><button data-key="ArrowDown" aria-label="P2 ผลัก">ผลัก</button><button data-key="Slash" aria-label="P2 ใช้ไอเท็ม">ไอเท็ม</button></div></div>
+<footer><div class="group ember"><b>P1 ไฟ</b><kbd>A</kbd><kbd>D</kbd><span>เดิน</span><kbd>W</kbd><span>โดด</span><kbd>F</kbd><span>ผลัก</span><kbd>E</kbd><span>ไอเท็ม</span></div><div class="group water"><b>P2 น้ำ</b><kbd>←</kbd><kbd>→</kbd><span>เดิน</span><kbd>↑</kbd><span>โดด</span><kbd>↓</kbd><span>ผลัก</span><kbd>/</kbd><span>ไอเท็ม</span></div><small><kbd>R</kbd> เริ่มด่านใหม่ · <kbd>Esc</kbd> พัก</small></footer>
+<p class="rules">สีส้มเดินบนลาวาได้ · สีฟ้าเดินในน้ำได้ · กระโดดข้ามบ่อสีเขียว · กล่องฟ้า: ปืนพลังงาน · กล่องส้ม: ระเบิดหน่วงเวลา · กล่องม่วง: กับดักช็อต</p></main>
+<script>
+const byId=id=>document.getElementById(id);
+const ctx=document.querySelector('canvas').getContext('2d');
+const stages=[
+ {name:'ลานดาวตก',sky:['#25214d','#653c73','#40315e'],floor:[[0,305,140,55],[185,286,100,74],[332,268,92,92],[475,291,165,69]],lights:[[225,208,0],[375,190,1]],switches:[[230,223,0],[377,205,1]], balcony:[[196,223,68,13],[344,205,68,13],[428,234,43,13]], supplies:[[218,204,0],[375,186,1],[450,215,2]],hazards:[[104,305,25,0],[240,286,24,1],[401,268,16,2]],exit:[568,291]},
+ {name:'สวนเมฆลอย',sky:['#163655','#385a78','#273d62'],floor:[[0,302,112,58],[150,253,74,16],[269,218,70,16],[385,254,63,16],[495,287,145,73]],lights:[[184,180,0],[302,140,1],[413,171,0]],switches:[[190,195,0],[306,155,1]], balcony:[[164,195,52,13],[278,155,60,13],[384,186,64,13],[468,211,43,13]], supplies:[[187,176,1],[413,167,2],[488,192,0]],hazards:[[64,302,27,1],[204,253,17,0],[434,254,14,2]],exit:[568,287]},
+ {name:'ยอดเขาแสงเหนือ',sky:['#202448','#42557d','#343664'],floor:[[0,311,100,49],[147,275,52,15],[248,230,52,15],[349,199,55,15],[452,238,54,15],[553,278,87,82]],lights:[[171,199,0],[273,152,1],[376,121,0],[478,155,1]],switches:[[274,167,1],[375,136,0]], balcony:[[144,214,59,13],[249,167,49,13],[351,136,50,13],[452,170,54,13],[521,214,39,13]], supplies:[[174,195,2],[375,117,0],[479,151,1]],hazards:[[72,311,18,2],[184,275,15,0],[286,230,14,1],[492,238,14,2]],exit:[568,278]}
+];
+const controls=[['KeyA','KeyD','KeyW','KeyF','KeyE'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Slash']];
+const colors=['#ff9d69','#78dfff'];
+const hazardColors=['#ff774f','#42b8ef','#a8d95a'];
+const held=new Set();
+const names=['ไฟ','น้ำ'];
+const scores=[0,0];
+let roundWinner=null;
+const itemNames=["ปืนพลังงาน","ระเบิด","กับดักช็อต"];
+const itemColors=["#83eaff","#ffb060","#dc9cff"];
+let supplies,attacks,bursts;
+let players,lights,switches,index=0,mode='intro',frame=0,stepTime=0,acc=0;
+function load(){
+ const start=stages[index].floor[0][1];
+ players=controls.map((keys,i)=>({x:25+i*28,y:start-22,vy:0,ground:true,buffer:0,grace:6,face:1,lives:3,item:null,shield:0,knockback:0,cooldown:0,push:false,keys,element:i,color:colors[i]}));
+ lights=stages[index].lights.map(([x,y,element])=>({x,y,element,taken:false}));
+ switches=stages[index].switches.map(([x,y,element])=>({x,y,element,on:false}));
+ supplies=stages[index].supplies.map(([x,y,type])=>({x,y,type,wait:0}));
+ attacks=[];bursts=[];
+ byId('level').textContent='ด่าน '+(index+1)+' / '+stages.length+' · '+stages[index].name;
+ updateHud();
+}
+function ready(element){
+ return lights.every(light=>light.element!==element||light.taken)&&switches.every(sw=>sw.element!==element||sw.on);
+}
+function updateHud(){
+ const count=lights.filter(light=>light.taken).length;
+ byId('gems').textContent='ผลึก '+count+' / '+lights.length+' · สวิตช์ '+switches.filter(sw=>sw.on).length+' / '+switches.length;
+ byId('status').textContent=players.filter(p=>p.lives&&ready(p.element)).map(p=>names[p.element]+' เข้าประตูได้').join(' · ')||'เก็บผลึกและกดสวิตช์สีตัวเอง';
+ ['fireScore','waterScore'].forEach((id,i)=>byId(id).textContent=names[i]+' ♥ '+players[i].lives+' · '+scores[i]+' แต้ม · '+(players[i].item===null?'ไม่มีไอเท็ม':itemNames[players[i].item]));
+}
+function finish(winner){
+ roundWinner=winner;
+ if(winner!==null)scores[winner]++;
+ updateHud();
+ setMode(index===stages.length-1?'win':'clear');
+}
+function setMode(next){
+ mode=next;
+ held.clear();
+ document.querySelectorAll('.touch .active').forEach(button=>button.classList.remove('active'));
+ byId('overlay').hidden=next==='play';
+ byId('pause').textContent=next==='pause'?'เล่นต่อ':'พัก';
+ byId('pause').disabled=!['play','pause'].includes(next);
+ byId('restart').disabled=!['play','pause'].includes(next);
+ const copy={
+  pause:['พักเกม','พร้อมเมื่อไหร่ก็ไปต่อด้วยกัน','เล่นต่อ'],
+  clear:[roundWinner===null?'ด่านนี้ไม่มีผู้ชนะ':names[roundWinner]+' ชนะด่านนี้', 'ชนะด่าน (ไฟ–น้ำ) '+scores.join('–'),'ด่านถัดไป'],
+  win:[scores[0]===scores[1]?'เสมอกัน':names[scores[0]>scores[1]?0:1]+' ชนะการแข่งขัน','ชนะด่าน (ไฟ–น้ำ) '+scores.join('–')+' · ชีวิตเหลือด่าน 3 '+players.map(p=>p.lives).join('–'),'เล่นใหม่']
+ }[next];
+ if(copy){['title','message','action'].forEach((id,i)=>byId(id).textContent=copy[i]);byId('action').focus();}
+}
+function advance(){
+ if(mode==='clear'){index++;load();}
+ if(mode==='win'){index=0;scores.fill(0);load();}
+ setMode('play');byId('action').blur();
+}
+function restart(){if(!byId('restart').disabled){load();setMode('play');byId('restart').blur();}}
+function togglePause(){if(mode==='play')setMode('pause');else if(mode==='pause')advance();}
+byId('action').onclick=advance;
+byId('pause').onclick=togglePause;
+byId('restart').onclick=restart;
+function press(code){
+ if(mode!=='play'||held.has(code))return;
+ held.add(code);
+ for(const p of players){
+  if(!p.lives)continue;
+  if(code===p.keys[2])p.buffer=8;
+  if(code===p.keys[3])p.push=true;
+  if(code===p.keys[4])useItem(p);
+ }
+}
+addEventListener('keydown',e=>{
+ if(controls.flat().includes(e.code)){e.preventDefault();if(!e.repeat)press(e.code);}
+ if(!e.repeat&&e.code==='Escape')togglePause();
+ if(!e.repeat&&e.code==='KeyR')restart();
+});
+addEventListener('keyup',e=>held.delete(e.code));
+addEventListener('blur',()=>{if(mode==='play')setMode('pause');});
+document.querySelectorAll('[data-key]').forEach(button=>{
+ let pointer=null;
+ button.onpointerdown=e=>{
+  e.preventDefault();
+  if(mode!=='play'||pointer!==null)return;
+  pointer=e.pointerId;
+  button.setPointerCapture(pointer);
+  button.classList.add('active');
+  press(button.dataset.key);
+ };
+ function release(e){
+  if(e.pointerId!==pointer)return;
+  pointer=null;
+  button.classList.remove('active');
+  held.delete(button.dataset.key);
+ }
+ button.onpointerup=release;
+ button.onpointercancel=release;
+ button.onlostpointercapture=release;
+ button.oncontextmenu=e=>e.preventDefault();
+});
+function useItem(p){
+ if(p.item===null)return;
+ const type=p.item;
+ attacks.push({type,owner:p.element,x:p.x+8,y:p.y+11,direction:p.face,age:0,duration:[26,42,240][type]});
+ p.item=null;
+ updateHud();
+}
+function loseLife(p,safeSpawn){
+ p.lives--;
+ Object.assign(p,{x:25+p.element*28,y:stages[index].floor[0][1]-22,vy:0,ground:true,buffer:0,grace:6,knockback:0,cooldown:0,shield:safeSpawn?90:0,item:null});
+ updateHud();
+}
+function updateItems(){
+ for(const burst of bursts)burst.time--;
+ bursts=bursts.filter(burst=>burst.time>0);
+ for(const supply of supplies){
+  if(supply.wait){supply.wait--;continue;}
+  const taker=players.find(p=>p.lives&&p.item===null&&Math.abs(p.x+8-supply.x)<14&&Math.abs(p.y+10-supply.y)<12);
+  if(taker){taker.item=supply.type;supply.wait=420;updateHud();}
+ }
+ for(const attack of attacks){
+  attack.age++;
+  const target=players[1-attack.owner];
+  if(attack.type===0)attack.x+=attack.direction*8;
+  const armed=attack.type===0||attack.type===1&&attack.age===attack.duration||attack.type===2&&attack.age>=24;
+  const radius=[11,48,17][attack.type];
+  if(attack.type===1&&armed)bursts.push({x:attack.x,y:attack.y,radius,time:14,color:itemColors[1]});
+  if(armed&&target.lives&&!target.shield&&Math.hypot(target.x+8-attack.x,target.y+11-attack.y)<radius){
+   bursts.push({x:target.x+8,y:target.y+11,radius:14,time:10,color:itemColors[attack.type]});
+   attack.age=attack.duration;
+   loseLife(target,true);
+  }
+ }
+ attacks=attacks.filter(a=>a.age<a.duration&&a.x>=0&&a.x<640);
+}
+function tick(){
+ const stage=stages[index];
+ const [exitX,exitY]=stage.exit;
+ const previous=players.map(p=>Math.abs(p.x+8-(exitX+16)));
+ const pushes=players.map(p=>{
+  const other=players[1-p.element];
+  const attempted=p.push&&!p.cooldown&&p.lives;
+  p.push=false;
+  if(!attempted)return 0;
+  p.cooldown=26;
+  const gap=other.x-p.x;
+  if(!other.lives||Math.abs(gap)>29||Math.abs(other.y-p.y)>18)return 0;
+  return Math.sign(gap||p.face)*9;
+ });
+ for(const p of players){
+  if(!p.lives)continue;
+  p.shield=Math.max(0,p.shield-1);
+  p.cooldown=Math.max(0,p.cooldown-1);
+  const hit=pushes[1-p.element];
+  if(hit){p.knockback=hit;p.vy=-3.8;p.ground=false;p.grace=0;}
+  const [left,right]=p.keys;
+  const direction=Number(held.has(right))-Number(held.has(left));
+  if(direction)p.face=direction;
+  p.x=Math.max(0,Math.min(624,p.x+direction*3.55+p.knockback));
+  p.knockback*=.84;
+  p.grace=p.ground?6:Math.max(0,p.grace-1);
+  if(p.buffer&&p.grace){p.vy=-11.3;p.grace=0;p.buffer=0;}
+  p.buffer=Math.max(0,p.buffer-1);
+  const bottom=p.y+22;
+  p.vy+=.51;
+  p.y+=p.vy;
+  p.ground=false;
+  for(const [x,y,w] of [...stage.floor,...stage.balcony]){
+   if(p.vy>=0&&bottom<=y&&p.y+22>=y&&p.x+16>x&&p.x<x+w){p.y=y-22;p.vy=0;p.ground=true;break;}
+  }
+  const unsafe=p.ground&&stage.hazards.some(([x,y,w,element])=>p.y+22===y&&p.x+8>=x&&p.x+8<x+w&&element!==p.element);
+  if(unsafe||p.y>385){
+   loseLife(p,true);
+   continue;
+  }
+  for(const sw of switches){
+   if(!sw.on&&p.element===sw.element&&p.ground&&p.y+22===sw.y&&Math.abs(p.x+8-sw.x)<16){sw.on=true;updateHud();}
+  }
+  for(const light of lights){
+   if(!light.taken&&p.element===light.element&&Math.abs(p.x+8-light.x)<19&&Math.abs(p.y+10-light.y)<24){light.taken=true;updateHud();}
+  }
+ }
+ updateItems();
+ const arrivals=players.filter(p=>p.lives&&ready(p.element)&&p.ground&&Math.abs(p.x+8-(exitX+16))<12&&p.y+22===exitY);
+ if(arrivals.length){
+  const winner=arrivals.length===1?arrivals[0].element:previous[0]===previous[1]?index%2:previous[0]<previous[1]?0:1;
+  finish(winner);
+ }else if(players.every(p=>!p.lives)){
+  finish(null);
+ }
+}
+function box(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),w,h);}
+function draw(){
+ const s=stages[index], [top,horizon,mountains]=s.sky;
+ box(0,0,640,360,top);
+ box(0,150,640,210,horizon);
+ for(let i=0;i<68;i++){const a=(i*137+17)%640,b=(i*71+13)%246;box(a,b,i%9?1:3,i%9?1:3,i%3?'#bfaec2':'#fff0bc');}
+ box(500,34,43,44,'#e9a77b');box(493,43,57,26,'#e9a77b');box(504,29,34,54,'#e9a77b');box(500,61,43,5,'#cc8277');
+ for(let i=0;i<12;i++){
+  const x=i*57-30,peak=197+(i*29)%61;
+  for(let k=0;k<9;k++)box(x-k*5,peak+k*8,14+k*10,360-peak-k*8,mountains);
+ }
+ for(let i=0;i<16;i++){const x=(i*93+24)%640,y=331+(i*17)%30;box(x,y,29,2,'#82618a');}
+ for(const [x,y,w,h] of [...s.floor,...s.balcony]){
+  box(x,y,w,h,'#34314f');box(x,y,w,6,'#b580a0');box(x,y+6,w,5,'#654d75');
+  for(let dx=7;dx<w-5;dx+=13)box(x+dx,y+12+(dx*7)%Math.max(1,h-13),4,2,'#675070');
+ }
+ for(const [x,y,w,element] of s.hazards){
+  box(x,y,w,9,'#312743');
+  box(x,y,w,4,hazardColors[element]);
+  for(let i=2;i<w-2;i+=6)box(x+i,y+(Math.floor(frame/8)+i)%3,3,1,'#f7e4c8');
+ }
+ for(const sw of switches){
+  box(sw.x-10,sw.y-3,20,3,sw.on?'#e9efad':'#82728f');
+  box(sw.x-2,sw.y-13,4,10,colors[sw.element]);
+  box(sw.x+(sw.on?0:-7),sw.y-15,7,4,sw.on?'#e9efad':colors[sw.element]);
+ }
+ const [dx,dy]=s.exit;
+ box(dx,dy-41,32,41,'#aa7896');box(dx+5,dy-46,22,5,'#e0aa92');
+ box(dx+5,dy-36,22,36,players.some(p=>p.lives&&ready(p.element))?'#f2c37f':'#453251');
+ colors.forEach((color,i)=>box(dx+7+i*13,dy-39,6,3,ready(i)?color:'#68506f'));
+ box(dx+21,dy-17,3,3,'#fff2c1');
+ for(const light of lights)if(!light.taken){
+  const y=light.y+Math.round(Math.sin(frame/18+light.x)*3),x=light.x;
+  box(x-7,y-3,14,6,'#a76a73');box(x-3,y-8,6,16,colors[light.element]);box(x-6,y-4,12,8,colors[light.element]);box(x-2,y-4,4,7,'#fff8ba');
+ }
+ for(const supply of supplies)if(!supply.wait){
+  box(supply.x-8,supply.y-8,16,16,itemColors[supply.type]);
+  box(supply.x-6,supply.y-6,12,12,'#2a2447');
+  ctx.fillStyle=itemColors[supply.type];ctx.font='bold 10px monospace';
+  ctx.fillText(['P','B','T'][supply.type],supply.x-3,supply.y+4);
+ }
+ for(const a of attacks){
+  const color=itemColors[a.type];
+  if(a.type===0){box(a.x-7,a.y-2,14,4,color);continue;}
+  box(a.x-5,a.y-5,10,10,Math.floor(a.age/5)%2?color:'#f9ebc9');
+ }
+ for(const b of bursts){
+  ctx.strokeStyle=b.color;ctx.lineWidth=2;
+  ctx.strokeRect(b.x-b.radius,b.y-b.radius,b.radius*2,b.radius*2);
+ }
+ players.forEach((p,i)=>{
+  if(!p.lives||p.shield&&Math.floor(p.shield/5)%2)return;
+  const {x,y,color}=p;
+  if(p.cooldown>18)box(x+(p.face>0?16:-6),y+9,6,3,color);
+  box(x+2,y+4,12,17,color);box(x+4,y,8,4,color);box(x,y+7,16,8,color);box(x+2,y+19,4,3,color);box(x+10,y+19,4,3,color);
+  box(x+(p.face>0?6:3),y+6,7,5,'#2a2447');box(x+(p.face>0?10:4),y+7,2,2,'#fff0bd');
+  box(x+6,y+14,4,3,'#fff0bd');
+  ctx.fillStyle=color;ctx.font='bold 9px monospace';ctx.fillText('P'+(i+1),x+2,y-6);
+ });
+}
+function loop(now){
+ if(stepTime)acc+=Math.min(50,now-stepTime);
+ stepTime=now;
+ while(acc>=1000/60){frame++;if(mode==='play')tick();acc-=1000/60;}
+ draw();requestAnimationFrame(loop);
+}
+load();setMode('intro');requestAnimationFrame(loop);
+</script></body></html>
+
+
+
+
